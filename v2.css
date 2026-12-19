@@ -100,10 +100,21 @@ html::-webkit-scrollbar { display: none; }
 .v2-nav a:hover, .v2-nav a:focus-visible { border-color: #ededed; color: #fff; background: transparent; }
 .v2-nav > span { color: #515151; font-size: 14px; }
 .v2-logo { grid-column: 2; grid-row: 1 / 4; display: block; position: relative; width: 104px; height: 118px; padding: 12px 6px; background: #060606; border: 1px solid #333; box-shadow: inset 0 0 0 4px #0f0f0f; }
-.v2-logo { overflow: hidden; display: grid; place-items: center; }
-.v2-logo img, .v2-logo video { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; object-position: 50% 50%; transform-origin: 50% 50%; }
-.v2-logo video { transform: scale(3); }
+.v2-logo { overflow: hidden; isolation: isolate; }
+/* The header clip is already cropped to this frame; its poster uses the same dimensions. */
+.v2-logo img, .v2-logo video {
+  position: absolute;
+  display: block;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  pointer-events: none;
+}
 .v2-home { display: grid; gap: 16px; }
+.shared-headline { margin-bottom: 16px; }
+.shared-headline[hidden] .headline-report__track { animation-play-state: paused; }
 .headline-report { min-width: 0; border: 1px solid #424242; background: #080808; }
 .headline-report__header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 12px; border-bottom: 1px solid #303030; background: linear-gradient(#181818, #0c0c0c); }
 .headline-report__header h2 { margin: 0; color: #d2d2d2; font: 700 12px/1.5 var(--font-ui); letter-spacing: .1em; }

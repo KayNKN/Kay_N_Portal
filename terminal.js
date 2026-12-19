@@ -2,18 +2,20 @@
 (function () {
   "use strict";
 
-  var out = document.getElementById("term-out");
-  var form = document.getElementById("term-form");
-  var input = document.getElementById("term-cmd");
-  var board = document.getElementById("term-board");
-  var gameStatus = document.getElementById("term-game-status");
+  function initTerminal(root) {
+  if (!root || root.__pauseTerminal) return;
+  var out = root.querySelector("#term-out");
+  var form = root.querySelector("#term-form");
+  var input = root.querySelector("#term-cmd");
+  var board = root.querySelector("#term-board");
+  var gameStatus = root.querySelector("#term-game-status");
   if (!out || !form || !input) return;
 
   var KN = window.KN || {};
 
   var who = function () { return "anon@outpost:~$"; };
   var dressPrompt = function () {
-    var ps = document.querySelector(".term__ps");
+    var ps = root.querySelector(".term__ps");
     if (ps) ps.textContent = who();
   };
   dressPrompt();
@@ -173,7 +175,7 @@
   };
 
   document.addEventListener("keydown", function (e) {
-    if (!game) return;
+    if (!game || root.hidden || !root.isConnected) return;
     if (e.key === "q" || e.key === "Q" || e.key === "Escape") {
       endGame(game.over ? "" : "aborted.");
       e.preventDefault();
@@ -252,5 +254,10 @@
   });
 
 
+  root.__pauseTerminal = function () { if (game) clearInterval(game.timer); };
+  root.__resumeTerminal = function () { if (game && !game.over) loop(game); };
   resetOutput();
+  }
+  document.querySelectorAll(".frame > main").forEach(initTerminal);
+  document.addEventListener("kn:page-created", function (event) { initTerminal(event.detail); });
 })();

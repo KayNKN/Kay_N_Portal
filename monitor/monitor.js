@@ -113,8 +113,6 @@ async function createMonitor() {
   const clickSound = new Audio(new URL('../3D_Model/Display_Audio/BTNs_Click.mp3', import.meta.url).href);
   clickSound.preload = 'auto';
   clickSound.volume = 10 ** (-12 / 20);
-  const openSound = clickSound.cloneNode();
-  openSound.volume = clickSound.volume;
   const openDelay = 500;
   let openTimer = null;
   let stage, media, gallery, mediaNode, texture, mediaEvents;
@@ -273,12 +271,19 @@ async function createMonitor() {
       const current = gallery;
       if (!current.__openGame) return;
       pulse(0, openDelay);
-      openSound.currentTime = 0;
-      void openSound.play().catch(() => {});
-      openTimer = setTimeout(() => {
+      clickSound.currentTime = 0;
+      const navigate = () => {
         openTimer = null;
         if (gallery === current && current.isConnected) current.__openGame();
-      }, openDelay);
+      };
+      // Start the click during the user gesture and leave time for playback.
+      const timer = openTimer = setTimeout(navigate, openDelay + 250);
+      const scheduleNavigation = () => {
+        if (openTimer !== timer) return;
+        clearTimeout(timer);
+        openTimer = setTimeout(navigate, openDelay);
+      };
+      clickSound.play().then(scheduleNavigation, scheduleNavigation);
     } else if (cap.step > 0) gallery.__next(); else gallery.__prev();
     invalidate();
   });
@@ -304,7 +309,7 @@ async function createMonitor() {
     if (openTimer !== null) {
       clearTimeout(openTimer);
       openTimer = null;
-      openSound.pause();
+      clickSound.pause();
     }
     detachMedia();
     if (stage !== nextStage || !direction) {
@@ -390,5 +395,17 @@ async function createMonitor() {
     if (stage?.isConnected) display(stage, mediaNode, selectedIndex, gallery);
   });
   configure();
-  return { display, configure, setLED };
+  function suspend() {
+    visible = false;
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    releaseCap();
+    if (openTimer !== null) { clearTimeout(openTimer); openTimer = null; }
+  }
+  function resume() {
+    visible = true;
+    resize();
+    invalidate();
+  }
+  return { display, configure, setLED, suspend, resume };
 }

@@ -6,8 +6,8 @@ window.KN = {
 
   artwork: {
     tabIcon: "Tab_Logo.png?v=20260919",
-    mainImage: "art/Main_Logo.png",
-    mainVideo: "art/IntroWithoutS.mp4"
+    mainImage: "art/IntroWithoutS_Poster.jpg",
+    mainVideo: "art/IntroWithoutS_Header.mp4"
   },
 
   discord: "https://discord.gg/6xuBCrgGdp",
