@@ -1,0 +1,120 @@
+/* The gallery owns sizing, thumbnails and fullscreen. The orthographic
+   camera projects the actual glass corners into these four CSS properties. */
+#wb-media :is(.monitor-view, .monitor-screen) { display: none; }
+#wb-media .monitor-ready > :is(.monitor-view, .monitor-screen) {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  isolation: isolate;
+  z-index: 0;
+}
+#wb-media .monitor-ready > .monitor-screen { pointer-events: none; z-index: 1; }
+#wb-media .monitor-ready.monitor-video-overlay > .monitor-screen {
+  z-index: 2;
+  mix-blend-mode: multiply;
+}
+#wb-media .monitor-ready { isolation: isolate; }
+#wb-media .monitor-ready > .monitor-media {
+  position: absolute;
+  inset: auto;
+  left: var(--glass-x);
+  top: var(--glass-y);
+  width: var(--glass-w);
+  height: var(--glass-h);
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  opacity: 0;
+  object-fit: contain;
+}
+#wb-media .monitor-ready > .monitor-native {
+  opacity: 1;
+  z-index: 2;
+  overflow: hidden;
+  contain: paint;
+}
+#wb-media .monitor-ready > .monitor-native-video {
+  z-index: 1;
+  background: #000;
+}
+#wb-media .monitor-ready > video.monitor-native-video.monitor-fill-video,
+#wb-media .monitor-ready > .monitor-native-video > video.monitor-fill-video {
+  object-fit: cover;
+  transform: scale(var(--monitor-zoom, 1));
+  clip-path: inset(var(--monitor-clip, 0%));
+}
+#wb-media .monitor-ready > .gal__release { z-index: 3; }
+#wb-media .monitor-ready > video.monitor-media:not(.monitor-interactive-video):not(.monitor-native),
+#wb-media .monitor-ready > .gal__wrap:not(.monitor-interactive-video) > video {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+#wb-media .monitor-ready > .gal__count,
+#wb-media .gal:not(.is-max) .monitor-ready > .gal__expand,
+#wb-media .monitor-ready + .gal__strip { display: none; }
+#wb-media:not(.monitor-fallback) .gal:not(.is-max) .gal__stage {
+  aspect-ratio: var(--monitor-aspect, 1.838);
+  background: #030303;
+}
+#wb-media:not(.monitor-fallback) .gal__stage:not(.monitor-ready) > :is(img, video, .gal__wrap, .ytbox, .aud, .gal__release, .gal__arrow) {
+  visibility: hidden;
+}
+#wb-media:not(.monitor-fallback) .gal:not(.is-max) .gal__strip,
+#wb-media:not(.monitor-fallback) .gal:not(.is-max) .gal__count,
+#wb-media:not(.monitor-fallback) .gal:not(.is-max) .gal__expand { display: none; }
+#wb-media .gal:not(.is-max) .gal__stage.monitor-ready {
+  aspect-ratio: var(--monitor-aspect, 1.8);
+  background: transparent;
+}
+@media (min-width: 741px) {
+  .v2-catalogue:has(#wb-media) { grid-template-columns: minmax(0, 26fr) minmax(0, 74fr); }
+  .v2-catalogue:has(#wb-media:not(.monitor-fallback)) > .v2-library { contain: size; }
+  .v2-catalogue:has(#wb-media:not(.monitor-fallback)) > .v2-library .shelf { grid-auto-rows: minmax(0, 1fr); }
+  .v2-catalogue:has(#wb-media:not(.monitor-fallback)) > .v2-library .cart { height: 100%; }
+}
+#wb-media > .artslot { aspect-ratio: 1.838; min-height: 0; }
+#wb-media .monitor-ready .yt { width: 100%; height: 100%; aspect-ratio: 16 / 9; }
+#wb-media .monitor-ready .yt iframe { width: 100%; height: 100%; }
+#wb-media .monitor-ready .gal__arrow:not(:focus-visible) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+#wb-media .gal__release {
+  left: auto;
+  right: 36px;
+  top: 6px;
+  font-size: clamp(10px, 1.15vw, 16px);
+  padding: 5px 9px;
+  text-shadow: none;
+}
+#wb-media .gal__game-title { right: auto; left: 6px; }
+#wb-media a.gal__game-title { pointer-events: auto; text-decoration: none; }
+#wb-media a.gal__game-title:is(:hover, :focus-visible) { text-decoration: underline; }
+#wb-media .monitor-ready .gal__release {
+  top: calc(var(--glass-y) + 4px);
+  right: calc(100% - var(--glass-x) - var(--glass-w) + 4px);
+}
+#wb-media .monitor-ready .gal__game-title {
+  right: auto;
+  left: calc(var(--glass-x) + 4px);
+}
+#wb-media .gal.is-max .monitor-ready .gal__release:not(.gal__game-title) {
+  right: max(36px, calc(100% - var(--glass-x) - var(--glass-w) + 4px));
+}
+#wb-media .monitor-ready .monitor-interactive-video {
+  opacity: 1;
+  z-index: 1;
+  /* Expose the native transport along the bottom of manually played videos. */
+  clip-path: inset(max(0px, calc(100% - 44px)) 0 0);
+}
+#wb-media .monitor-ready > .gal__wrap:not(.monitor-interactive-video) { opacity: 1; }
+#wb-media .monitor-ready > .gal__wrap:not(.monitor-interactive-video) > :is(img, video) { opacity: 0; }
+#wb-media .monitor-ready > .monitor-native-video > video {
+  opacity: 1;
+  clip-path: none;
+  pointer-events: auto;
+}
+#wb-media .monitor-view { background: transparent; }

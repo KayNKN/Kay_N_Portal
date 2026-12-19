@@ -522,7 +522,7 @@ a.panel__meta:hover { color: var(--accent); background: none; }
 
 .log__ago {
   font-size: 10px;
-  color: var(--fg-dim);
+  color: #fff;
   white-space: nowrap;
   text-align: right;
 }

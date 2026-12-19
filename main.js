@@ -3,6 +3,15 @@
   "use strict";
 
   var KN = window.KN || {};
+  var homeMonitor = document.getElementById("wb-media");
+  var monitorReady = null;
+  if (homeMonitor) {
+    monitorReady = import("./monitor/monitor.js?v=image-fill").then(function (module) {
+      return module.getMonitor();
+    });
+    // The gallery handles errors once it is mounted.
+    monitorReady.catch(function () {});
+  }
   var logs = (KN.logs || []).slice().sort(function (a, b) {
     return (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0);
   });
@@ -24,6 +33,7 @@
   };
   var previewObserver = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
+      if (!entry.target.isConnected) return;
       entry.target.__inViewport = entry.isIntersecting;
       syncPreview(entry.target);
     });
@@ -74,60 +84,12 @@
       video.playsInline = true;
       video.setAttribute('aria-hidden', 'true');
       video.poster = img.src;
-      video.src = artwork.mainVideo;
+      video.__previewSrc = artwork.mainVideo;
+      video.preload = "none";
       img.replaceWith(video);
       watchPreview(video);
     });
   }
-  var logoDialog;
-  var closeLogo = function () {
-    if (!logoDialog) return;
-    logoDialog.hidden = true;
-    var video = logoDialog.querySelector('video');
-    if (video) video.pause();
-  };
-  document.querySelectorAll('.v2-logo').forEach(function (trigger) {
-    trigger.addEventListener('click', function () {
-      if (!logoDialog) {
-        logoDialog = document.createElement('div');
-        logoDialog.className = 'logo-lightbox';
-        logoDialog.setAttribute('role', 'dialog');
-        logoDialog.setAttribute('aria-modal', 'true');
-        logoDialog.setAttribute('aria-label', 'Expanded Kay_N logo');
-        logoDialog.hidden = true;
-        var panel = document.createElement('div');
-        panel.className = 'logo-lightbox__panel';
-        var close = document.createElement('button');
-        close.className = 'logo-lightbox__close';
-        close.type = 'button';
-        close.setAttribute('aria-label', 'Close expanded logo');
-        close.textContent = '×';
-        close.addEventListener('click', closeLogo);
-        var sourceVideo = trigger.querySelector('video');
-        var image;
-        if (sourceVideo) {
-          image = sourceVideo.cloneNode(true);
-          image.muted = true;
-          image.removeAttribute('aria-hidden');
-          image.setAttribute('aria-label', 'Kay_N logo, expanded');
-        } else {
-          image = document.createElement('img');
-          image.alt = 'Kay_N logo, expanded';
-          image.src = (trigger.querySelector('img') || {}).src || artwork.mainImage || 'Tab_Logo.png';
-        }
-        panel.appendChild(close);
-        panel.appendChild(image);
-        logoDialog.appendChild(panel);
-        logoDialog.addEventListener('click', function (event) { if (event.target === logoDialog) closeLogo(); });
-        document.body.appendChild(logoDialog);
-      }
-      logoDialog.hidden = false;
-      var expandedVideo = logoDialog.querySelector('video');
-      if (expandedVideo) expandedVideo.play().catch(function () {});
-      logoDialog.querySelector('.logo-lightbox__close').focus();
-    });
-  });
-  document.addEventListener('keydown', function (event) { if (event.key === 'Escape') closeLogo(); });
   var syncNavigation = function () {
     var page = location.pathname.split('/').pop() || 'index.html';
     var target = page === 'about.html' && location.hash === '#contact' ? 'contact.html' : page;
@@ -209,11 +171,13 @@
 
   var DAY = 86400000;
   var daysSince = function (iso) {
-    return Math.max(0, Math.round((Date.now() - new Date(iso + "T00:00:00").getTime()) / DAY));
+    var now = new Date();
+    var today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    return (today - Date.parse(iso + "T00:00:00Z")) / DAY;
   };
   var agoText = function (d) {
-    return d === 0 ? "today" : d === 1 ? "yesterday" :
-           d < 60 ? d + " days ago" : Math.round(d / 30) + " months ago";
+    if (d < 0) return "in " + (-d) + (d === -1 ? " day" : " days");
+    return d + (d === 1 ? " day ago" : " days ago");
   };
   var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   var prettyDate = function (iso) {
@@ -316,7 +280,7 @@
     return f;
   };
 
-  var buildYouTube = function (src, cap) {
+  var buildYouTube = function (src, cap, showThumbnail) {
     var id = ytId(src);
     var box = el("div", "ytbox");
     var wrap = el("div", "yt");
@@ -329,9 +293,17 @@
 
     var btn = el("button", "yt__play");
     btn.type = "button";
-    btn.setAttribute("aria-label", "play this YouTube video");
+    btn.setAttribute("aria-label", cap ? "Play " + cap : "Play this YouTube video");
+    if (showThumbnail) {
+      btn.classList.add("yt__play--thumbnail");
+      var poster = document.createElement("img");
+      poster.alt = "";
+      poster.src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+      poster.addEventListener("error", function () { poster.remove(); }, { once: true });
+      btn.appendChild(poster);
+    }
     btn.appendChild(el("span", "yt__tri", "▶"));
-    btn.appendChild(el("span", "yt__lbl", cap || "play video"));
+    if (!showThumbnail) btn.appendChild(el("span", "yt__lbl", cap || "play video"));
     btn.addEventListener("click", function (ev) {
 
       ev.stopPropagation();
@@ -370,7 +342,12 @@
       node.alt = cap || alt || "";
       node.loading = "lazy";
       node.decoding = "async";
+      if (item.width && item.height) {
+        node.width = item.width;
+        node.height = item.height;
+      }
     }
+    if (Number.isFinite(item.monitorZoom)) node.dataset.monitorZoom = String(item.monitorZoom);
     if (!cap) return node;
     var box = el("div", "gal__wrap");
     box.appendChild(node);
@@ -430,23 +407,34 @@
       return srcOf(m);
     });
     if (!items.length) return;
-    whenVisible(holder, function () {
+    var render = function () {
       if (holder.__mediaRequest === request) buildGallery(holder, items, alt);
-    });
+    };
+    if (holder === homeMonitor || holder.__monitor) render();
+    else whenVisible(holder, render);
   };
 
   var buildGallery = function (holder, items, alt) {
-    holder.innerHTML = "";
-
     var many = items.length > 1;
-    var gal = el("div", "gal");
-    var stage = el("div", "gal__stage");
+    var monitor = holder.__monitor || null;
+    var existingGallery = monitor && holder.querySelector(".gal");
+    var gal = existingGallery || el("div", "gal");
+    var stage = existingGallery ? gal.querySelector(".gal__stage") : el("div", "gal__stage");
+    if (existingGallery) {
+      Array.from(gal.children).forEach(function (child) { if (child !== stage) child.remove(); });
+    } else holder.replaceChildren();
     var releaseGame = (KN.games || []).find(function (game) {
       return (game.media || []).some(function (media) {
         return items.some(function (item) { return srcOf(item) === srcOf(media); });
       });
     });
     var releaseStamp = null;
+    var gameTitleStamp = holder.id === "wb-media" && alt
+      ? el(releaseGame ? "a" : "span", "gal__release gal__game-title", alt.toUpperCase()) : null;
+    if (gameTitleStamp && releaseGame) {
+      gameTitleStamp.href = gameDetailsUrl(releaseGame);
+      gameTitleStamp.setAttribute("aria-label", "About " + alt + " and controls");
+    }
     if (releaseGame && releaseGame.mediaBanner) {
       releaseStamp = el("span", "gal__release", releaseGame.mediaBanner);
     } else if (releaseGame && releaseGame.releaseDate) {
@@ -457,6 +445,7 @@
     }
     var at = 0;
     var thumbs = [];
+    var currentMedia = null;
 
     var expand = el("button", "gal__expand", "⤢");
     expand.type = "button";
@@ -475,12 +464,17 @@
     var count = el("span", "gal__count");
 
     var show = function (i) {
+      var direction = Math.sign(i - at);
       at = (i + items.length) % items.length;
       stage.querySelectorAll("audio, video").forEach(function (player) { player.pause(); });
-      stage.innerHTML = "";
+      Array.from(stage.children).forEach(function (child) {
+        if (!child.matches(".monitor-view, .monitor-screen")) child.remove();
+      });
       stage.dataset.kind = kindOf(srcOf(items[at]));
       var node = buildOne(items[at], alt);
+      if (node.tagName === "IMG") node.loading = "eager";
       stage.appendChild(node);
+      currentMedia = node;
 
       var img = node.tagName === "IMG" ? node : node.querySelector && node.querySelector("img");
       if (img) {
@@ -493,7 +487,8 @@
           tb.textContent = "";
         }
       }
-      if (releaseStamp && stage.dataset.kind !== "youtube") stage.appendChild(releaseStamp);
+      if (gameTitleStamp) stage.appendChild(gameTitleStamp);
+      if (releaseStamp && (gameTitleStamp || stage.dataset.kind !== "youtube")) stage.appendChild(releaseStamp);
       stage.appendChild(expand);
       if (many) {
         stage.appendChild(prev);
@@ -505,6 +500,7 @@
         t.classList.toggle("is-on", at === j);
         t.setAttribute("aria-pressed", String(at === j));
       });
+      if (monitor) monitor.display(stage, currentMedia, at, gal, direction);
     };
 
     prev.addEventListener("click", function (e) { e.stopPropagation(); show(at - 1); });
@@ -512,12 +508,14 @@
 
     gal.__prev = function () { show(at - 1); };
     gal.__next = function () { show(at + 1); };
+    gal.__openGame = gameTitleStamp && releaseGame
+      ? function () { location.assign(gameTitleStamp.href); } : null;
 
-    gal.addEventListener("click", function (e) {
+    gal.onclick = function (e) {
       if (e.target === gal && gal.classList.contains("is-max")) unmaximise();
-    });
+    };
 
-    gal.appendChild(stage);
+    if (!existingGallery) gal.appendChild(stage);
 
     if (many) {
       var strip = el("div", "gal__strip");
@@ -537,7 +535,7 @@
               t.textContent = "";
             });
           }
-        } else if (k === "video" && item.autoplay) {
+        } else if (k === "video" && item.autoplay && holder.id !== "wb-media") {
           var preview = document.createElement("video");
           preview.muted = true;
           preview.autoplay = true;
@@ -559,8 +557,18 @@
       gal.appendChild(strip);
     }
 
+    if (!existingGallery) holder.appendChild(gal);
     show(0);
-    holder.appendChild(gal);
+    if (holder.id === "wb-media" && !monitor) {
+      monitorReady.then(function (view) {
+        if (!view || !gal.isConnected) return;
+        monitor = holder.__monitor = view;
+        monitor.display(stage, currentMedia, at, gal);
+      }).catch(function (error) {
+        holder.classList.add("monitor-fallback");
+        console.warn("Monitor unavailable; using the media gallery.", error);
+      });
+    }
   };
   var logRow = function (entry) {
     var li = el("li", "log__row");
@@ -681,7 +689,7 @@
           if (selectedTrack !== trackIndex || !player.getAttribute("src")) {
             player.pause();
             selectedTrack = trackIndex;
-            player.src = track.audio;
+            player.src = track.fallbackAudio && !player.canPlayType("audio/flac") ? track.fallbackAudio : track.audio;
             seek.value = "0";
             seek.disabled = true;
             seek.style.setProperty("--played", "0%");
@@ -755,8 +763,9 @@
       if (item.model) {
         var model = document.createElement("model-viewer");
         model.className = "music-model";
+        if (item.modelScale) model.style.setProperty("--music-model-scale", String(0.8925 * item.modelScale));
         model.setAttribute("loading", "eager");
-        model.src = item.model;
+        model.setAttribute("src", item.model);
         model.setAttribute("alt", item.title || "Soundtrack CD model");
         model.setAttribute("camera-orbit", item.modelOrbit || (Math.random() * 360).toFixed(0) + "deg 75deg auto");
         model.setAttribute("rotation-per-second", item.modelRotation || "18deg");
@@ -790,7 +799,9 @@
     var model = el("model-viewer", interactive ? "display-model" : "game-model");
     model.setAttribute("src", g.model);
     model.setAttribute("alt", name + " 3D model");
-    if (g.modelDisplayScale) model.style.scale = String(g.modelDisplayScale);
+    var scale = g.modelDisplayScale || 1;
+    if (!interactive) scale *= 1.14;
+    model.style.scale = String(scale);
     model.setAttribute("auto-rotate", "");
     model.setAttribute("auto-rotate-delay", "0");
     var speed = (parseFloat(g.modelRotation) || 18) * (0.35 + Math.random() * 0.45) + 0.4;
@@ -889,10 +900,16 @@
   }
 
   var shelf = document.getElementById("games-shelf");
+  var archiveGames = orderedGames(KN.games || []);
   var gameButtons = [];
+  var gameSelectSound = shelf ? new Audio("3D_Model/Display_Audio/GameSelect_SFX.mp3") : null;
+  if (gameSelectSound) {
+    gameSelectSound.preload = "auto";
+    gameSelectSound.volume = 10 ** (-7 / 20);
+  }
   var requireGameModel = shelf && shelf.dataset.requireModel === "true";
   if (shelf && KN.games) {
-    orderedGames(KN.games).forEach(function (entry) {
+    archiveGames.forEach(function (entry) {
       var g = entry.game;
       var index = entry.index;
 
@@ -912,7 +929,11 @@
       a.type = "button";
       a.setAttribute("aria-controls", "display");
       a.setAttribute("aria-pressed", "false");
-      a.addEventListener("click", function () { selectGame(g, index); });
+      a.addEventListener("click", function () {
+        gameSelectSound.currentTime = 0;
+        void gameSelectSound.play().catch(function () {});
+        if (activeGame !== g) selectGame(g, index);
+      });
       gameButtons[index] = a;
       var title = String(g.title || g.name || "UNTITLED").replace(/^\s*\[\s*|\s*\]\s*$/g, "").trim();
       a.setAttribute("aria-label", "Load " + title);
@@ -1091,24 +1112,42 @@
   var gameName = function (value) {
     return String(value || "").replace(/^\s*\[\s*|\s*\]\s*$/g, "").trim();
   };
-  var switchTimer = 0;
+  var gameSlug = function (game) {
+    return gameName(game.title || game.name).toLowerCase();
+  };
+  var requestedGame = new URLSearchParams(location.search).get("game");
+  var gameMedia = function (game) {
+    var media = (Array.isArray(game.media) ? game.media : [game.media]).filter(srcOf);
+    var project = KN.project || {};
+    if (gameSlug(project) === gameSlug(game)) {
+      var extras = Array.isArray(project.media) ? project.media : [project.media];
+      extras.forEach(function (item) {
+        if (srcOf(item) && !media.some(function (existing) { return srcOf(existing) === srcOf(item); })) media.push(item);
+      });
+    }
+    return media;
+  };
+  var appendDownloadButtons = function (container, builds, name) {
+    builds.forEach(function (build) {
+      var link = el("a", "btn btn--dl", "↓ " + build.os);
+      link.href = build.file;
+      link.setAttribute("download", "");
+      link.setAttribute("aria-label", "Download " + name + " for " + build.os);
+      container.appendChild(link);
+    });
+  };
+  var activeGame;
+  var detailPage = document.getElementById("game-detail");
+  var gameDetailsUrl = function (game) {
+    return "game.html?game=" + encodeURIComponent(gameSlug(game));
+  };
   var selectGame = function (g, index) {
     if (!wbName) return;
-    var displayPanel = document.getElementById("display");
-    if (displayPanel && displayPanel.classList && typeof displayPanel.classList.add === "function") {
-      displayPanel.classList.remove("is-switching");
-
-      void displayPanel.offsetWidth;
-      displayPanel.classList.add("is-switching");
-      clearTimeout(switchTimer);
-      switchTimer = setTimeout(function () { displayPanel.classList.remove("is-switching"); }, 420);
-    }
+    activeGame = g;
     var name = gameName(g.title || g.name) || "UNTITLED";
     var released = g.released !== false;
-    var status = released ? "released" : "in development";
+    var status = g.status || (released ? "released" : "in development");
     wbName.textContent = name;
-    var gameInfo = document.getElementById("game-info");
-    if (gameInfo) gameInfo.hidden = false;
     document.getElementById("display-status").textContent = status;
     gameButtons.forEach(function (button, i) {
       if (button) {
@@ -1117,120 +1156,90 @@
       }
     });
 
-    var media = Array.isArray(g.media) ? g.media.slice() : [g.media];
-    var project = KN.project || {};
-    if (gameName(project.name).toLowerCase() === name.toLowerCase()) {
-      var extras = Array.isArray(project.media) ? project.media : [project.media];
-      extras.forEach(function (item) {
-        if (srcOf(item) && !media.some(function (existing) { return srcOf(existing) === srcOf(item); })) media.push(item);
-      });
-    }
+    var media = gameMedia(g);
     var holder = document.getElementById("wb-media");
-    holder.style.removeProperty("--archive-stage-aspect");
     if (maxed && holder.contains(maxed)) unmaximise();
     holder.querySelectorAll("audio, video").forEach(function (player) { player.pause(); });
-    holder.replaceChildren(el("div", "artslot", media.some(srcOf) ? "loading media…" : "no media yet"));
+    if (!holder.__monitor || !media.some(srcOf)) {
+      holder.replaceChildren(el("div", "artslot", media.some(srcOf) ? "loading media…" : "no media yet"));
+    }
     mediaInto(holder, media, name);
 
-    var builds = buildList(g);
-    var actions = document.getElementById("display-actions");
-    actions.replaceChildren();
-    if (released) {
-      builds.forEach(function (build) {
-        var link = el("a", "btn btn--dl", "↓ " + build.os);
-        link.href = build.file;
-        link.setAttribute("download", "");
-        link.setAttribute("aria-label", "Download " + name + " for " + build.os);
-        actions.appendChild(link);
-      });
-      [["itch.io", g.itch], ["steam", g.steam]].forEach(function (store) {
-        if (!store[1] || store[1] === "#") return;
-        var link = el("a", "btn", store[0]);
-        link.href = store[1]; link.target = "_blank"; link.rel = "noopener";
-        actions.appendChild(link);
-      });
-    } else {
-      actions.appendChild(el("span", "btn btn--locked", g.lockedLabel || "coming soon"));
-    }
-    var logLink = el("a", "btn", "devlog");
-    logLink.href = g.devlog || "log.html";
-    actions.appendChild(logLink);
-
-    var specs = document.getElementById("display-specs");
-    specs.textContent = [g.version, g.specs || g.platforms || g.Platforms].filter(Boolean).join("\n");
-    specs.hidden = !specs.textContent;
-    var details = document.getElementById("display-details");
-    details.open = false;
-    details.hidden = (!g.pitch || g.pitch === g.desc) && !specs.textContent;
-    document.getElementById("display-description").textContent = g.pitch || "";
   };
-  var archiveDetails = document.querySelector(".v2-display .display-details");
-  if (archiveDetails) {
-    archiveDetails.querySelector("summary").addEventListener("click", function () {
-      if (archiveDetails.open) return;
-      var holder = document.getElementById("wb-media");
-      var stage = holder.querySelector(".gal:not(.is-max) .gal__stage");
-      if (!stage) return;
-      // Retain the collapsed media proportions so the disclosure only grows down.
-      var bounds = stage.getBoundingClientRect();
-      if (bounds.width > 0 && bounds.height > 0) {
-        holder.style.setProperty("--archive-stage-aspect", bounds.width + " / " + bounds.height);
-      }
-    });
-  }
-  if (wbName) {
-    var games = KN.games || [];
-    var onlyModels = typeof requireGameModel !== "undefined" && requireGameModel;
-    var first = -1;
-    var newestRelease = -Infinity;
-    games.forEach(function (g, index) {
-      if (g.released === false || (onlyModels && !g.model)) return;
-      var release = Date.parse(g.releaseDate || "") || 0;
-      if (release > newestRelease) {
-        newestRelease = release;
-        first = index;
-      }
-    });
-    var preferred = games.findIndex(function (g) { return g.defaultSelected && (!onlyModels || g.model); });
-    if (preferred >= 0) first = preferred;
-    if (first < 0) first = games.findIndex(function (g) { return !onlyModels || g.model; });
-    if (first >= 0) selectGame(games[first], first);
-    else if (!onlyModels) selectGame(Object.assign({released: false}, KN.project || {}), -1);
-  }
-
-  var releases = document.getElementById("releases");
-  if (releases && KN.games) {
-    KN.games.forEach(function (g) {
+  var renderGame = function (g, details) {
       var sec = el("section", "panel release");
       var head = el("div", "panel__head");
-      head.appendChild(phify(el("span", "panel__title"), g.title));
-      head.appendChild(el("span", "panel__meta", (g.version || "") + " · released " + (g.year || "")));
+      var name = gameName(g.title || g.name);
+      if (details) {
+        head.appendChild(el("h2", "panel__title", name));
+      } else head.appendChild(phify(el("span", "panel__title"), g.title));
+      var out = g.released !== false;
+      var status = g.status || (out ? "released" : "in development");
+      var meta = [g.version, [status, g.year].filter(Boolean).join(" ")].filter(Boolean).join(" · ");
+      head.appendChild(el("span", "panel__meta", meta));
       sec.appendChild(head);
       var body = el("div", "panel__body feature");
       var fig = el("figure", "feature__screen");
-      var slot = el("div", "artslot");
-      slot.appendChild(el("span", "artslot__mark", "▢"));
-      slot.appendChild(el("span", null, "media slot - image or video"));
-      fig.appendChild(slot);
-      mediaInto(fig, g.media, g.title);
-      body.appendChild(fig);
+      if (details) {
+        var media = gameMedia(g);
+        fig.classList.add("game-detail-media");
+        ["youtube", "image"].forEach(function (kind) {
+          media.filter(function (item) { return kindOf(srcOf(item)) === kind; }).forEach(function (item, i) {
+            var mediaElement = kind === "youtube"
+              ? buildYouTube(srcOf(item), name + " trailer", true)
+              : buildOne(item, name + " screenshot " + (i + 1));
+            if (kind === "image" && item.monitorZoom > 1) {
+              var crop = el("div", "game-detail-image-crop");
+              crop.style.setProperty("--image-zoom", String(item.monitorZoom));
+              crop.appendChild(mediaElement);
+              mediaElement = crop;
+            }
+            fig.appendChild(mediaElement);
+          });
+        });
+      } else {
+        var slot = el("div", "artslot");
+        slot.appendChild(el("span", "artslot__mark", "▢"));
+        slot.appendChild(el("span", null, "media slot - image or video"));
+        fig.appendChild(slot);
+        mediaInto(fig, g.media, name);
+      }
+      if (!details) body.appendChild(fig);
       var info = el("div", "feature__info");
-      info.appendChild(phify(el("p", "feature__pitch"), g.pitch || ""));
+      if (details) {
+        var sections = (g.pitch || g.desc || "").split(/^\/\/Controls\/\/\s*$/im);
+        if (sections[0].trim()) {
+          info.appendChild(el("h2", null, "About this game"));
+          info.appendChild(el("p", "game-detail-copy", sections[0].trim()));
+        }
+        if (sections[1] && sections[1].trim()) {
+          info.appendChild(el("h2", null, "Controls"));
+          info.appendChild(el("p", "game-detail-copy", sections[1].trim()));
+        }
+      } else info.appendChild(phify(el("p", "feature__pitch"), g.pitch || ""));
 
       var specs = g.specs || g.platforms || g.Platforms || "";
-      if (specs) info.appendChild(phify(el("p", "feature__specs"), specs));
+      if (specs) {
+        if (details) info.appendChild(el("h2", null, "Platforms"));
+        info.appendChild(phify(el("p", details ? "game-detail-copy" : "feature__specs"), specs));
+      }
       var dl = el("p", "dl");
-
-      var out = g.released !== false;
 
       if (!out) {
         dl.appendChild(el("span", "btn btn--locked", g.lockedLabel || "⊘ build sealed"));
-        var soonItch = el("span", "soon", "itch.io ");
-        soonItch.appendChild(el("i", null, "coming soon"));
-        dl.appendChild(soonItch);
+        if (g.itch) {
+          var soonItch = el("span", "soon", "itch.io ");
+          soonItch.appendChild(el("i", null, "coming soon"));
+          dl.appendChild(soonItch);
+        }
       } else {
         var builds = buildList(g);
-        if (builds.length === 1) {
+        if (details) {
+          dl.classList.add("game-detail-downloads");
+          var windowsBuilds = builds.filter(function (build) { return /^windows$/i.test(build.os); });
+          var otherBuilds = builds.filter(function (build) { return !/^windows$/i.test(build.os); });
+          appendDownloadButtons(dl, windowsBuilds.concat(otherBuilds), name);
+        } else if (builds.length === 1) {
           var b = el("a", "btn btn--dl", "▼ download build");
           b.href = builds[0].file;
           b.setAttribute("download", "");
@@ -1258,13 +1267,52 @@
         dl.appendChild(st);
       }
       info.appendChild(dl);
-      info.appendChild(el("p", "dl__note", out
+      if (details) {
+        var entry = logs.find(function (log) {
+          return log.tag === "devlog" && gameName(log.title.split(":").pop()).toLowerCase() === gameSlug(g);
+        });
+        if (entry) {
+          var devlog = el("details", "display-details game-devlog");
+          devlog.appendChild(el("summary", null, "Devlog"));
+          var devlogContent = el("div", "game-devlog__content");
+          devlogContent.appendChild(el("p", null, entry.title + " · " + prettyDate(entry.date)));
+          if (entry.desc) devlogContent.appendChild(phify(el("p", "game-detail-copy"), entry.desc));
+          if (entry.url) {
+            var logLink = el("a", "game-details-link", "Read the full devlog");
+            logLink.href = entry.url;
+            devlogContent.appendChild(logLink);
+          }
+          devlog.appendChild(devlogContent);
+          info.appendChild(devlog);
+        }
+      }
+      if (!details) info.appendChild(el("p", "dl__note", out
         ? "direct download, no launcher, no account. unzip and run."
         : (g.lockedNote || "no build has been released yet.")));
       body.appendChild(info);
+      if (details) body.appendChild(fig);
       sec.appendChild(body);
-      releases.appendChild(sec);
-    });
+      return sec;
+  };
+  if (wbName) {
+    var availableGames = archiveGames.filter(function (entry) { return !requireGameModel || entry.game.model; });
+    var match = availableGames.find(function (entry) { return gameSlug(entry.game) === requestedGame; });
+    if (match && new URLSearchParams(location.search).get("view") === "details") {
+      location.replace(gameDetailsUrl(match.game));
+    } else {
+      var first = match || availableGames[0];
+      if (first) selectGame(first.game, first.index);
+      else if (!requireGameModel) selectGame(Object.assign({released: false}, KN.project || {}), -1);
+    }
+  } else if (detailPage) {
+    var game = (KN.games || []).find(function (entry) { return gameSlug(entry) === requestedGame; });
+    if (game) {
+      detailPage.appendChild(renderGame(game, true));
+    } else detailPage.appendChild(el("h1", null, "Game not found"));
+  }
+  var releases = document.getElementById("releases");
+  if (releases) {
+    (KN.games || []).forEach(function (game) { releases.appendChild(renderGame(game, false)); });
   }
 
   var bio = document.getElementById("bio");

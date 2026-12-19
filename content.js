@@ -22,9 +22,9 @@ window.KN = {
 
     media: [
       { src: "art/A_Way_Out/A_Way_Out-preview.mp4", thumbnail: "art/A_Way_Out/A_Way_Out-thumb.mp4", autoplay: true },
-      "art/A_Way_Out/A_Way_Out_Img_1.png",
-      "art/A_Way_Out/A_Way_Out_Img_2.png",
-      "art/A_Way_Out/A_Way_Out_Img_3.png",
+      { src: "art/A_Way_Out/A_Way_Out_Img_1.webp", width: 5120, height: 2880 },
+      { src: "art/A_Way_Out/A_Way_Out_Img_2.webp", width: 5120, height: 2880 },
+      { src: "art/A_Way_Out/A_Way_Out_Img_3.webp", width: 5120, height: 2880 },
       "https://youtu.be/416h8jhay9w"
 
     ]
@@ -32,11 +32,21 @@ window.KN = {
 
   music: [
     {
+      game: "Release_2704",
+      title: "Release_2704 OST",
+      model: "art/models/RELEASE_2704_OST.web.glb",
+      modelFrontPolar: 90,
+      featured: true,
+      tracks: [
+        { title: "The Heaven Above", audio: "audio/Release_2704_OSTs/The_Heaven_Above.mp3?v=deb7a773388d", duration: 159.696 }
+      ]
+    },
+    {
       game: "By_The_End",
       title: "By_The_End OST",
       model: "art/models/By_The_End_OST.glb?v=20261105-back",
+      modelScale: 1.177,
       modelFrontPolar: 90,
-      featured: true,
       tracks: [
         { title: "Closer Than Before", audio: "audio/BY_THE_END_OSTs/Closer_Than_Before.mp3", duration: 190.968 },
         { title: "Realization", audio: "audio/BY_THE_END_OSTs/Realization.mp3", duration: 92.064 }
@@ -48,7 +58,7 @@ window.KN = {
       model: "art/models/Required_Calcs_OST.glb",
       modelFrontPolar: 90,
       tracks: [
-        { title: "Awaiting Input", audio: "audio/Required_Calcs_OSTs/Awaiting_Input .wav", duration: 158.901792 },
+        { title: "Awaiting Input", audio: "audio/Required_Calcs_OSTs/Awaiting_Input.flac", fallbackAudio: "audio/Required_Calcs_OSTs/Awaiting_Input .wav", duration: 158.901792 },
         { title: "A Mistake Away", audio: "audio/Required_Calcs_OSTs/A_MISTAKE_AWAY.mp3", duration: 179.496 },
         { title: "Rising Pressure", audio: "audio/Required_Calcs_OSTs/Rising _Pressure.mp3", duration: 197.952 },
         { title: "No One Is Coming", audio: "audio/Required_Calcs_OSTs/No_One Is_Coming.mp3", duration: 208.944 }
@@ -57,7 +67,7 @@ window.KN = {
     {
       game: "A_Way_Out",
       title: "A_Way_Out OST",
-      model: "art/models/A_Way_Out_OST.glb",
+      model: "art/models/A_Way_Out_OST.web.glb",
       modelFrontPolar: 83.6,
       tracks: [
         { title: "Out Of Place", audio: "audio/A_WAY_OUT_OSTs/Out_Of_Place.mp3", duration: 42.888 },
@@ -67,7 +77,7 @@ window.KN = {
     {
       game: "DEAD_BAND",
       title: "DEAD_BAND OST",
-      model: "art/models/DEAD_BAND_OST.glb",
+      model: "art/models/DEAD_BAND_OST.web.glb",
       modelFrontPolar: 83.6,
       tracks: [
         { title: "In The Wind", audio: "audio/DEAD_BAND_OSTs/IN_THE_WIND.mp3", duration: 100.056 }
@@ -78,13 +88,57 @@ window.KN = {
   logs: [
 
     {
+      date: "2026-12-19",
+      tag: "release",
+      title: "[ Game Release : RELEASE_2704 ]",
+      url: "",
+      desc: `[_I am excited to release RELEASE_2704, the second chapter in an UnKnown story about an Unknown Being.]
+
+[_Head over to the Game_Archive and grab the game for yourself. Thank you for playing!]`
+    },
+
+    {
+      date: "2026-12-18",
+      tag: "misc",
+      title: "[ Website Update : LCD Monitor ]",
+      url: "",
+      desc: `[_The website now has an LCD Monitor I bought from AYKON. The OLED Model was too expensive.]
+
+[_The Music_Archive will get a new update later on too.]`
+    },
+
+    {
+      date: "2026-12-12",
+      tag: "devlog",
+      title: "[ New Game Entry : RELEASE_2704 ]",
+      url: "",
+      desc: `[_Hello Reader,]
+
+[_I hope you are doing well as you read this. As for me, I have been ALIVE.]
+
+[_RELEASE_2704 is my latest release and the second part of a story I still have not named. And what a hectic development cycle this was! I had uni bullshit getting in the way, and on top of that, my DDR5 RAM stick fried itself overnight. Haha.]
+
+[_I made a lot of technical mistakes along the way. One of the biggest was letting the number of draw calls get way out of hand. I did what I could to optimize the game with occlusion culling, mesh instancing and a shorter draw distance.]
+
+[_That said, do not expect to hit 1,000+ FPS like you could in my previous games. On a mid_range PC, I would expect around 30 to 70 FPS, depending on your specs. This project taught me a lot about what goes into getting a game to run well.]
+
+[_RELEASE_2704 is the best_looking game I have made so far, and I cannot wait to see how much better I can get with future projects.]
+
+[_Reader, as we get closer to the end of 2026, I hope this years experiences, both good and bad, have helped you grow as a person.]
+
+[_I wish you a Happy New Year [2027] and all the best with whatever you put your mind to.]
+
+[_Thank you for playing my strange games!!]`
+    },
+
+    {
       date: "2026-11-07",
       tag: "release",
       title: "[ Game Release : By_The_End ]",
       url: "",
       desc: `BY_THE_END is Out NOW!!!
 
-_Head to the Games archive, choose your download, and experience the first of "4" experiences early. It's an interesting start_point for something big to come. Join the Discord so you can stay up to date and chat with us.
+_Head to the Games archive, choose your download, and experience the first of "4" experiences early. It is an interesting start_point for something big to come. Join the Discord so you can stay up to date and chat with us.
 
 _See you on the next one, Anon.`
     },
@@ -199,9 +253,9 @@ WHAT IS NEXT
 [_More cool stuff to release! I am looking forward to seeing you play and have a blast, or maybe not (the next game is a bit of a rage/brain game, not going to lie). Make sure to follow my socials to stay up to date with the latest projects and news. There is a Discord server where you can chat with me and other players, and a Twitter account where I post behind_the_scenes things. Until then, see you around.]`,
       media: [
         { src: "art/DEAD_BAND/DEAD_BAND-preview.mp4", thumbnail: "art/DEAD_BAND/DEAD_BAND-thumb.mp4", autoplay: true },
-        "art/DEAD_BAND/DEAD_BAND_Img_1.png",
-        "art/DEAD_BAND/DEAD_BAND_Img_2.png",
-        "art/DEAD_BAND/DEAD_BAND_Img_3.png",
+        { src: "art/DEAD_BAND/DEAD_BAND_Img_1.webp", width: 2083, height: 1161 },
+        { src: "art/DEAD_BAND/DEAD_BAND_Img_2.webp", width: 2088, height: 1133 },
+        { src: "art/DEAD_BAND/DEAD_BAND_Img_3.webp", width: 1860, height: 1117 },
         "https://youtu.be/P7-rDTA0c1A"
       ]
     },
@@ -212,9 +266,9 @@ WHAT IS NEXT
 
       media: [
       { src: "art/A_Way_Out/A_Way_Out-preview.mp4", thumbnail: "art/A_Way_Out/A_Way_Out-thumb.mp4", autoplay: true },
-      "art/A_Way_Out/A_Way_Out_Img_1.png",
-      "art/A_Way_Out/A_Way_Out_Img_2.png",
-      "art/A_Way_Out/A_Way_Out_Img_3.png",
+      { src: "art/A_Way_Out/A_Way_Out_Img_1.webp", width: 5120, height: 2880 },
+      { src: "art/A_Way_Out/A_Way_Out_Img_2.webp", width: 5120, height: 2880 },
+      { src: "art/A_Way_Out/A_Way_Out_Img_3.webp", width: 5120, height: 2880 },
       "https://youtu.be/416h8jhay9w"
             ]
     },
@@ -247,18 +301,51 @@ _Thank you for playing my first game. See you around.`
 
   games: [
     {
-      title: "[By_The_End]",
+      title: "[Release_2704]",
       version: "V_1.0",
-      defaultSelected: true,
-      model: "art/models/By_The_End.glb?v=20261108-optimized",
-      releaseDate: "2026-11-07",
       featured: true,
+      releaseDate: "2026-12-19",
+      model: "art/RELEASE_2704/Release_2704.glb",
       modelRotation: "33deg",
       released: true,
       year: "2026",
       pitch: `//_Developed by: Kay_N
 
-_You Have To Keep MOVING FORWARD,
+_ITs Release Day. [ 02 || 04 ]
+
+//Controls//
+[W][A][S][D] - Movement
+[Mouse] - Look around
+[F] - Interact`,
+      platforms: "[Windows // 112 MB]\n[Linux // 105 MB]",
+      downloads: [
+        { os: "Windows", size: "112 MB", file: "https://www.dropbox.com/scl/fi/9727bepl08k33m3jo1hqa/RELEASE_2704_Win.zip?rlkey=n1ty8g3f622qo53sfci4fm72s&st=onm2cg22&dl=1" },
+        { os: "Linux", size: "105 MB", file: "https://www.dropbox.com/scl/fi/v86z8lufcgst5dvfeko0l/RELEASE_2704_Linux.zip?rlkey=7g7p9ejhifpw4yr758lakkta9&st=3gk33dyn&dl=1" }
+      ],
+      media: [
+        {
+          src: "art/RELEASE_2704/Release_2704.mp4?v=88a0a83ec963",
+          monitorZoom: 1.07,
+          autoplay: true
+        },
+        { src: "art/RELEASE_2704/Release_2704_Img_01.webp", width: 2484, height: 1387 },
+        { src: "art/RELEASE_2704/Release_2704_Img_02.webp", width: 2053, height: 1372 },
+        { src: "art/RELEASE_2704/Release_2704_Img_03.webp", width: 2512, height: 1440, monitorZoom: 1.16 },
+        "https://youtu.be/shYjgO9d7k8"
+      ]
+    },
+    {
+      title: "[By_The_End]",
+      version: "V_1.0",
+      model: "art/models/By_The_End.web.glb",
+      modelDisplayScale: 0.9,
+      releaseDate: "2026-11-07",
+      modelRotation: "33deg",
+      released: true,
+      year: "2026",
+      pitch: `//_Developed by: Kay_N
+
+_You Have To Keep MOVING FORWARD. [ 01 || 04 ]
 
 //Controls//
 [W][A][S][D] - Movement
@@ -271,15 +358,15 @@ _You Have To Keep MOVING FORWARD,
       ],
       media: [
         { src: "art/BY_THE_END/BY_THE_END-preview.mp4", thumbnail: "art/BY_THE_END/BY_THE_END-thumb.mp4", autoplay: true },
-        "art/BY_THE_END/BY_THE_END_Img_1.png",
-        "art/BY_THE_END/BY_THE_END_Img_2.png",
-        "art/BY_THE_END/BY_THE_END_Img_3.png",
+        { src: "art/BY_THE_END/BY_THE_END_Img_1.webp", width: 2559, height: 1438 },
+        { src: "art/BY_THE_END/BY_THE_END_Img_2.webp", width: 1473, height: 855 },
+        { src: "art/BY_THE_END/BY_THE_END_Img_3.webp", width: 2559, height: 1439 },
         "https://youtu.be/A__DVEbT7pg"
       ]
     },
     {
       title: "[Required_Calcs]",
-      model: "art/models/Required_Calcs.glb",
+      model: "art/models/Required_Calcs.web.glb",
       version: "V_1.0",
       pitch: `//_Developed by: Kay_N
 
@@ -299,9 +386,9 @@ _Solve the calculations. Your life depends on it.
       ],
       media: [
         { src: "art/Required_Calcs/Required_Calcs-preview.mp4", thumbnail: "art/Required_Calcs/Required_Calcs-thumb.mp4", autoplay: true },
-        "art/Required_Calcs/Required_Calcs_Img_1.png",
-        "art/Required_Calcs/Required_Calcs_Img_2.png",
-        "art/Required_Calcs/Required_Calcs_Img_3.png",
+        { src: "art/Required_Calcs/Required_Calcs_Img_1.webp", width: 2395, height: 1397 },
+        { src: "art/Required_Calcs/Required_Calcs_Img_2.webp", width: 2130, height: 1342 },
+        { src: "art/Required_Calcs/Required_Calcs_Img_3.webp", width: 2397, height: 1353 },
         "https://youtu.be/M6KVDEebpgI"
       ]
     },
@@ -335,9 +422,9 @@ _GOOD TO KNOW: The camera can only recharge when it is turned off.
 
       media: [
         { src: "art/A_Way_Out/A_Way_Out-preview.mp4", thumbnail: "art/A_Way_Out/A_Way_Out-thumb.mp4", autoplay: true },
-        "art/A_Way_Out/A_Way_Out_Img_1.png",
-        "art/A_Way_Out/A_Way_Out_Img_2.png",
-        "art/A_Way_Out/A_Way_Out_Img_3.png",
+        { src: "art/A_Way_Out/A_Way_Out_Img_1.webp", width: 5120, height: 2880 },
+        { src: "art/A_Way_Out/A_Way_Out_Img_2.webp", width: 5120, height: 2880 },
+        { src: "art/A_Way_Out/A_Way_Out_Img_3.webp", width: 5120, height: 2880 },
 
       ],
 
@@ -368,9 +455,9 @@ _Someone has to work around here.
       platforms: "[Windows // 63 MB]\n[Linux // 60 MB]",
       media: [
       { src: "art/DEAD_BAND/DEAD_BAND-preview.mp4", thumbnail: "art/DEAD_BAND/DEAD_BAND-thumb.mp4", autoplay: true },
-      "art/DEAD_BAND/DEAD_BAND_Img_1.png",
-      "art/DEAD_BAND/DEAD_BAND_Img_2.png",
-      "art/DEAD_BAND/DEAD_BAND_Img_3.png",
+      { src: "art/DEAD_BAND/DEAD_BAND_Img_1.webp", width: 2083, height: 1161 },
+      { src: "art/DEAD_BAND/DEAD_BAND_Img_2.webp", width: 2088, height: 1133 },
+      { src: "art/DEAD_BAND/DEAD_BAND_Img_3.webp", width: 1860, height: 1117 },
       "https://youtu.be/P7-rDTA0c1A",
             ],
       downloads: [
