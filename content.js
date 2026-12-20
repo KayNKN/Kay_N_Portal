@@ -329,7 +329,7 @@ _ITs Release Day. [ 02 || 04 ]
           autoplay: true
         },
         { src: "art/RELEASE_2704/Release_2704_Img_01.webp", width: 2484, height: 1387 },
-        { src: "art/RELEASE_2704/Release_2704_Img_02.webp", width: 2053, height: 1372 },
+        { src: "art/RELEASE_2704/Release_2704_Img_02.png?v=laser-detail", width: 2560, height: 1440, preserveFineDetail: true },
         { src: "art/RELEASE_2704/Release_2704_Img_03.webp", width: 2512, height: 1440, monitorZoom: 1.16 },
         "https://youtu.be/shYjgO9d7k8"
       ]

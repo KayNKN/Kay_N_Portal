@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/three/examples/jsm/loaders/GLTFLoader.js';
-import { defaults, makeLCD, wireIndicators } from './lcd.js?v=video-overlay';
+import { defaults, makeLCD, wireIndicators } from './lcd.js?v=laser-detail';
 
 let instance;
 
@@ -303,6 +303,7 @@ async function createMonitor() {
     u.frame.value = null;
     u.hasFrame.value = false;
     u.nativeOverlay.value = false;
+    u.preserveFineDetail.value = false;
     firstFrameAt = -Infinity;
   }
   function display(nextStage, node, index, gal, direction) {
@@ -356,6 +357,7 @@ async function createMonitor() {
       media = null;
     }
     if (media) {
+      u.preserveFineDetail.value = media.dataset.preserveFineDetail === "true";
       texture = new THREE.Texture(media);
       texture.generateMipmaps = true;
       texture.minFilter = THREE.LinearMipmapLinearFilter;

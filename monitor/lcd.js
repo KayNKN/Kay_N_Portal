@@ -10,7 +10,7 @@ export const defaults = Object.freeze({
 export function makeLCD() {
   const uniforms = THREE.UniformsUtils.clone({
     frame: { value: null }, hasFrame: { value: false }, nativeOverlay: { value: false },
-    panelResponse: { value: 1 },
+    panelResponse: { value: 1 }, preserveFineDetail: { value: false },
     fit: { value: new THREE.Vector2(1, 1) },
     glassAspect: { value: 1 }, columns: { value: defaults.pixelDensity },
     gap: { value: defaults.subpixelSpacing }, brightness: { value: defaults.brightness },
@@ -29,6 +29,7 @@ export function makeLCD() {
       uniform sampler2D frame;
       uniform bool hasFrame;
       uniform bool nativeOverlay;
+      uniform bool preserveFineDetail;
       uniform vec2 fit;
       uniform float panelResponse;
       uniform float glassAspect, columns, gap, brightness, emission, bloom;
@@ -38,6 +39,12 @@ export function makeLCD() {
         if (!hasFrame || any(lessThan(uv, vec2(0.))) || any(greaterThan(uv, vec2(1.)))) return vec3(0.);
         vec3 c = texture2D(frame, uv).rgb;
         return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(vec3(.04045), c));
+      }
+      // Thin emissive red lines can disappear when the image is minified.
+      float redDetail(vec2 uv) {
+        vec3 c = texture2D(frame, uv, -1.5).rgb;
+        float red = max(0., c.r - max(c.g, c.b));
+        return pow(red, 2.2) * smoothstep(.12, .55, red);
       }
       // Integral of a periodic pulse. Integrate each colour stripe over the
       // fragment footprint so small/mobile displays converge to the mean.
@@ -62,7 +69,14 @@ export function makeLCD() {
         // Each physical cell displays a shared sample. Retain fine detail when
         // the cell approaches the size of a single display fragment.
         vec2 pixelCenter = (floor(cell) + .5) / grid;
-        color = mix(color, source(pixelCenter), .28 * resolved);
+        color = mix(color, source(pixelCenter), .28 * resolved * (preserveFineDetail ? 0. : 1.));
+        float fineRed = 0.;
+        if (preserveFineDetail && hasFrame) {
+          vec2 uv = (glass - .5) / fit + .5;
+          float offset = .4 * fwidth(uv.x);
+          fineRed = max(redDetail(uv), max(redDetail(uv + vec2(offset, 0.)),
+                                        redDetail(uv - vec2(offset, 0.))));
+        }
         float width = (1. - gap) / 3.;
         float x = cell.x - gap / 6.;
         vec3 rgb = vec3(aperture(x, width, footprint.x),
@@ -84,6 +98,7 @@ export function makeLCD() {
         // in luminous areas and restrained RGB separation on neutral colours.
         float strength = mix(.14, .46, smoothstep(.02, .65, sqrt(peak))) * resolved;
         color *= mix(vec3(1.), mix(vec3(grille), rgb, .22) * rows, strength);
+        if (preserveFineDetail) color.r = max(color.r, .90 * fineRed);
         vec2 spread = .35 / grid;
         vec3 glow = .25 * (highlight(glass + vec2(spread.x, 0.)) +
                            highlight(glass - vec2(spread.x, 0.)) +

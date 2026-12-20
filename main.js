@@ -156,7 +156,7 @@
   var monitorReady = null;
   if (homeMonitor) {
     if (!customElements.get("model-viewer")) import("./vendor/model-viewer/model-viewer.min.js").catch(function () {});
-    monitorReady = import("./monitor/monitor.js?v=stable-navigation").then(function (module) {
+    monitorReady = import("./monitor/monitor.js?v=laser-detail").then(function (module) {
       return module.getMonitor();
     });
     monitorReady.catch(function () {});
@@ -340,6 +340,7 @@
       }
     }
     if (Number.isFinite(item.monitorZoom)) node.dataset.monitorZoom = String(item.monitorZoom);
+    if (item.preserveFineDetail) node.dataset.preserveFineDetail = "true";
     if (!cap) return node;
     var box = el("div", "gal__wrap");
     box.appendChild(node);
