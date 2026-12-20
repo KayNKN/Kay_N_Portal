@@ -319,8 +319,8 @@ _ITs Release Day. [ 02 || 04 ]
 [F] - Interact`,
       platforms: "[Windows // 112 MB]\n[Linux // 105 MB]",
       downloads: [
-        { os: "Windows", size: "112 MB", file: "https://www.dropbox.com/scl/fi/p1oboxdf5mj0qqtw2892f/RELEASE_2704_Win.zip?rlkey=q9scererwxu4w5bdtyt0ms7pj&st=e8f0rqvk&dl=1" },
-        { os: "Linux", size: "105 MB", file: "https://www.dropbox.com/scl/fi/6az5luqjt8w3csfappj2o/RELEASE_2704_Linux.zip?rlkey=h90ejl7fglmtirb3lw79cie8y&st=3b19778d&dl=1" }
+        { os: "Windows", size: "112 MB", file: "https://www.dropbox.com/scl/fi/k8wgi76kr3alx9780xp6p/RELEASE_2704_Win.zip?rlkey=m3ycu3ldigbzxrdlmqoldeu9e&st=otgeh2xx&dl=1" },
+        { os: "Linux", size: "105 MB", file: "https://www.dropbox.com/scl/fi/eu5fvxgafmw08bbiigwpk/RELEASE_2704_Linux.zip?rlkey=umbbfqj9ceen5rufrl145k7dl&st=4y89dfqd&dl=1" }
       ],
       media: [
         {
