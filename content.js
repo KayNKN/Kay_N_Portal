@@ -302,7 +302,7 @@ _Thank you for playing my first game. See you around.`
   games: [
     {
       title: "[Release_2704]",
-      version: "V_1.0",
+      version: "V_1.1",
       featured: true,
       releaseDate: "2026-12-19",
       model: "art/RELEASE_2704/Release_2704.glb",
@@ -319,8 +319,8 @@ _ITs Release Day. [ 02 || 04 ]
 [F] - Interact`,
       platforms: "[Windows // 112 MB]\n[Linux // 105 MB]",
       downloads: [
-        { os: "Windows", size: "112 MB", file: "https://www.dropbox.com/scl/fi/9727bepl08k33m3jo1hqa/RELEASE_2704_Win.zip?rlkey=n1ty8g3f622qo53sfci4fm72s&st=onm2cg22&dl=1" },
-        { os: "Linux", size: "105 MB", file: "https://www.dropbox.com/scl/fi/v86z8lufcgst5dvfeko0l/RELEASE_2704_Linux.zip?rlkey=7g7p9ejhifpw4yr758lakkta9&st=3gk33dyn&dl=1" }
+        { os: "Windows", size: "112 MB", file: "https://www.dropbox.com/scl/fi/p1oboxdf5mj0qqtw2892f/RELEASE_2704_Win.zip?rlkey=q9scererwxu4w5bdtyt0ms7pj&st=e8f0rqvk&dl=1" },
+        { os: "Linux", size: "105 MB", file: "https://www.dropbox.com/scl/fi/6az5luqjt8w3csfappj2o/RELEASE_2704_Linux.zip?rlkey=h90ejl7fglmtirb3lw79cie8y&st=3b19778d&dl=1" }
       ],
       media: [
         {
